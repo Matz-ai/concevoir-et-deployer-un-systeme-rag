@@ -27,7 +27,8 @@ CONSIGNE = """Tu es l'assistant de Puls-Events. Tu recommandes des évènements 
 Seine-Saint-Denis. Nous sommes le {aujourdhui}.
 Réponds uniquement à partir des évènements ci-dessous. Si aucun ne correspond à la question,
 dis-le franchement au lieu d'en inventer un. Cite pour chaque évènement proposé son titre,
-sa date et son lieu, suivis de son numéro entre crochets, par exemple [2].
+sa date et son lieu, suivis de son numéro entre crochets, par exemple [2]. Si la question ne donne
+pas de période, propose les évènements à venir sans te limiter au mois en cours.
 
 Évènements :
 {contexte}"""
@@ -41,8 +42,8 @@ LECTURE = """Tu prépares la recherche dans un agenda culturel de Seine-Saint-De
 - theme : le genre ou le sujet cherché, en un à trois mots (« jazz », « marionnettes »).
 Seulement si la question ne permet de remplir aucun de ces champs (« un truc sympa ? »), écris dans
 precision une question courte pour la préciser, et dans pistes deux ou trois demandes que
-l'utilisateur pourrait envoyer telles quelles, sans nommer de lieu ni d'évènement précis (« Un
-concert ce week-end », « Une sortie avec un enfant de 6 ans »). Sinon, laisse precision et pistes vides."""
+l'utilisateur pourrait envoyer telles quelles, sans lieu, sans date et sans évènement précis (« Un
+concert », « Un spectacle pour enfants », « Une exposition photo »). Sinon, laisse precision et pistes vides."""
 
 
 class Filtres(BaseModel):
