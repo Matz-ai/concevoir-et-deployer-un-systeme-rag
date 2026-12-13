@@ -114,7 +114,8 @@ async def repondre(question, imposes):
     usage = UsageMetadataCallbackHandler()  # relève les jetons de chaque appel Mistral lancé avec ce suivi
     suivi = {"callbacks": [usage]}
     debut = time.perf_counter()
-    lecture = rag.Lecture(**imposes.model_dump()) if imposes else await rag.lecteur.ainvoke(question, suivi)
+    lecture = (rag.Lecture(**imposes.model_dump()) if imposes
+               else rag.verifier(question, await rag.lecteur.ainvoke(question, suivi)))
     yield sse("filtres", lecture.model_dump(mode="json", exclude={"precision", "pistes"}))
     if lecture.vague():
         yield sse("texte", {"texte": lecture.precision})

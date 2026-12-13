@@ -63,6 +63,22 @@ class Lecture(Filtres):
         return bool(self.precision) and not any([self.ville, self.date_min, self.date_max, self.age, self.theme])
 
 
+# mots qui annoncent une période : sans eux, une date lue par le modèle est inventée
+PERIODE = re.compile(r"\d|janv|f[ée]vr|mars|avril|\bmai\b|juin|juil|ao[uû]t|sept|octo|nove|d[ée]ce|week|semaine|"
+                     r"demain|aujourd|soir|mois|ann[ée]e|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|"
+                     r"no[eë]l|vacances|f[êe]te de la musique|[ée]t[ée]|hiver|printemps|automne|prochain", re.I)
+
+
+def verifier(question, lecture):
+    """Le modèle ajoute parfois des dates que la question ne dit pas (« Shakespeare » -> du 14 au 31 décembre,
+    « PSG » -> l'an 1312) : on ne garde que des dates annoncées par la question et plausibles."""
+    plausible = all(d is None or aujourdhui.year - 1 <= d.year <= aujourdhui.year + 2
+                    for d in (lecture.date_min, lecture.date_max))
+    if not (PERIODE.search(question) and plausible):
+        lecture.date_min = lecture.date_max = None
+    return lecture
+
+
 def numeros(documents):
     """Numérote les évènements dans l'ordre où la recherche les remonte. Les chunks d'un même évènement
     partagent son numéro : c'est lui que le modèle cite et que l'API rattache à la carte affichée."""
@@ -130,7 +146,7 @@ generation = (RunnablePassthrough.assign(contexte=lambda x: en_contexte(x["docum
 
 def repondre(question):
     """question -> filtres lus, documents, réponse : les sources restent disponibles pour l'affichage."""
-    lecture = lecteur.invoke(question)
+    lecture = verifier(question, lecteur.invoke(question))
     if lecture.vague():  # trop vague pour chercher : on demande avant de proposer des évènements au hasard
         reponse = "\n".join([lecture.precision] + [f"- {p}" for p in lecture.pistes])
         return {"question": question, "filtres": lecture, "documents": [], "reponse": reponse}
