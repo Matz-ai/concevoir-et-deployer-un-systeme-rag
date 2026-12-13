@@ -16,8 +16,9 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${corps.variable} ${titres.variable}`}>
-      <body>
+    // les extensions du navigateur (correcteur, mode sombre…) ajoutent des attributs avant React : on les tolère ici
+    <html lang="fr" className={`${corps.variable} ${titres.variable}`} suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <header className="bandeau">
           <a href="/" aria-label="Puls-Events, nouvelle conversation">
             <Logo />
