@@ -67,7 +67,8 @@ def test_perimetre_geographique(evenements):
 
 def test_evenements_de_moins_d_un_an(evenements):
     debut = pd.to_datetime(evenements["date_debut"], format="ISO8601", utc=True)
-    assert (debut >= MAINTENANT - pd.DateOffset(years=1)).all()
+    # à la journée près : sinon le test casse dans l'heure qui suit le pré-processing
+    assert (debut >= (MAINTENANT - pd.DateOffset(years=1)).normalize()).all()
 
 
 def test_pas_de_doublons(evenements):

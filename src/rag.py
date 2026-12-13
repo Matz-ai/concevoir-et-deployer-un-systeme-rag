@@ -20,6 +20,8 @@ from build_index import MODELE, OPENROUTER, SORTIE
 MODELE_CHAT = "mistralai/mistral-large-2512"
 K = 10  # chunks remontés par question : le modèle écarte ceux qui ne répondent pas
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+# sans aucun évènement en contexte, le modèle en invente : on répond sans l'appeler
+AUCUN = "Je n'ai trouvé aucun évènement à venir qui corresponde à cette demande."
 
 CONSIGNE = """Tu es l'assistant de Puls-Events. Tu recommandes des évènements culturels en
 Seine-Saint-Denis. Nous sommes le {aujourdhui}.
@@ -133,8 +135,8 @@ def repondre(question):
         reponse = "\n".join([lecture.precision] + [f"- {p}" for p in lecture.pistes])
         return {"question": question, "filtres": lecture, "documents": [], "reponse": reponse}
     documents = recherche.invoke({"question": question, "filtres": lecture})
-    return {"question": question, "filtres": lecture, "documents": documents,
-            "reponse": generation.invoke({"question": question, "documents": documents})}
+    reponse = generation.invoke({"question": question, "documents": documents}) if documents else AUCUN
+    return {"question": question, "filtres": lecture, "documents": documents, "reponse": reponse}
 
 
 chaine = RunnableLambda(repondre)

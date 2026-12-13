@@ -128,6 +128,11 @@ async def repondre(question, imposes):
     # un évènement découpé en plusieurs chunks n'est qu'une source, numérotée comme dans rag.en_contexte
     evenements = list({d.metadata["uid"]: d for d in documents}.values())
     yield sse("sources", {"sources": [{"numero": n} | fiche(d.metadata) for n, d in enumerate(evenements, 1)]})
+    if not documents:  # rien trouvé : le modèle inventerait, on le dit sans l'appeler
+        yield sse("texte", {"texte": rag.AUCUN})
+        yield noter(question, lecture, usage, recherche_s)
+        yield sse("fin", {})
+        return
 
     for essai in range(1, ESSAIS + 1):
         texte = ""
